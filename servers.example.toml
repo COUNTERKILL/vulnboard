@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: 2026 Stepan Prikazchikov
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Stepan Prikazchikov
+#
+# Скопируйте этот файл в servers.toml и укажите свои серверы:
+#   cp servers.example.toml servers.toml
+
+[settings]
+# Сервер слушает ТОЛЬКО локальный loopback-интерфейс (127.0.0.1 / localhost / ::1)
+bind_host = "127.0.0.1"
+bind_port = 8765
+
+# Таймаут SSH-подключения (в секундах) и число одновременных SSH-сессий
+ssh_timeout = 15
+max_parallel_ssh = 6
+
+# Сколько дней unfixed CRITICAL-уязвимость считается «свежей» и попадает во вкладку «Проверить»
+fresh_unfixed_days = 60
+
+# Политика проверки host keys: "yes" (рекомендуется) или "accept-new". Значение "no" запрещено.
+strict_host_key_checking = "yes"
+
+# Скачивать ли каталог CISA KEV (реально эксплуатируемые CVE, кэш на 24 часа)
+enable_cisa_kev = true
+
+# Trivy всегда запускается ТОЛЬКО в изолированном контейнере (Docker или rootless Podman):
+#   --user uid:gid, --read-only, --cap-drop=ALL, no-new-privileges,
+#   --network=none при сканировании, эфемерная копия БД на каждый скан,
+#   --disable-telemetry, --skip-version-check, ~/.ssh в контейнер не пробрасывается.
+#
+# Обязательно укажите зафиксированный semver-тег или @sha256:<64 hex> дайджест
+# (плавающие теги latest/canary запрещены; максимальная защита от перезаливки — @sha256:).
+# Получить дайджест после pull: docker inspect --format='{{index .RepoDigests 0}}' aquasec/trivy:0.77.0
+trivy_image = "aquasec/trivy:0.77.0"
+# Если mirror.gcr.io недоступен/заблокирован, можно указать резервный репозиторий БД Trivy:
+# trivy_db_repository = "ghcr.io/aquasecurity/trivy-db:2"
+# Для работы без root-демона Docker можно указать rootless Podman: docker_bin = "podman"
+docker_bin = "docker"
+ssh_bin = "ssh"
+# Игнорируемые CVE (действуют только на CVE без патча; лучше задавать на конкретных [[servers]]):
+# ignore_cves = [{ id = "CVE-2026-123158", reason = "только musl без PAM (Alpine); Debian на glibc + PAM" }]
+
+# --- Список серверов ---
+# Поле `host` может быть алиасом из вашего ~/.ssh/config, DNS-именем или IP-адресом.
+# Если user / port / identity_file не указаны, системный ssh возьмёт их из ~/.ssh/config.
+
+[[servers]]
+name = "prod-web-01"
+host = "prod-web-01"
+tags = ["prod", "web"]
+
+[[servers]]
+name = "db-primary"
+host = "10.0.1.15"
+user = "vulnscan"
+port = 22
+# identity_file = "~/.ssh/id_ed25519_vulnscan"
+tags = ["prod", "db"]

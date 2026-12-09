@@ -1,0 +1,71 @@
+# SPDX-FileCopyrightText: 2026 Stepan Prikazchikov
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Stepan Prikazchikov
+#
+# Конфиг для проверок ревью (2026-12-08): вместо ssh и trivy — заглушки.
+# Запускать из корня проекта, пути к заглушкам относительные.
+
+[settings]
+bind_host = "127.0.0.1"
+bind_port = 18765
+enable_cisa_kev = true
+# С версии от 09.12 06:07 trivy запускается только через docker; вместо docker — заглушка,
+# которая сама вызывает review_checks/fake_trivy.py.
+trivy_image = "aquasec/trivy:0.77.0"
+docker_bin = "review_checks/fake_docker.py"
+ssh_bin = "review_checks/fake_ssh.py"
+
+[[servers]]
+name = "prod-edge-01"
+host = "evil"
+tags = ["prod", "edge"]
+# С версии от 09.12 10:36: причина скрытия показывается в интерфейсе; здесь в ней HTML для проверки вывода.
+ignore_cves = [
+  { id = "CVE-2026-10421", reason = "проверка вывода <img src=x onerror=window.__xss=1>" },
+]
+
+[[servers]]
+name = "db-primary-01"
+host = "rpm"
+tags = ["prod", "postgres"]
+
+[[servers]]
+name = "cache-02"
+host = "clean"
+tags = ["prod", "redis"]
+
+[[servers]]
+name = "backup-eu-01"
+host = "down"
+tags = ["backup"]
+
+[[servers]]
+name = "ctl-chars-01"
+host = "ctrl"
+tags = ["suspicious"]
+
+# С версии от 09.12 11:24: уязвимостей в пакетах нет, но ядро отстало (на диске новее работающего,
+# в репозитории есть обновление); в списке обновлений ядра — враждебные записи.
+[[servers]]
+name = "kernel-01"
+host = "kern"
+tags = ["kernel"]
+
+# С версии от 09.12 11:30: мета-пакета ядра нет, apt обновлений не показывает;
+# об отставании панель узнаёт только из уязвимостей работающего ядра.
+[[servers]]
+name = "kernel-02"
+host = "kern-nometa"
+tags = ["kernel"]
+
+# С версии от 09.12 11:39: новое ядро уже на диске, нужен только ребут.
+[[servers]]
+name = "kernel-03"
+host = "kern-installed"
+tags = ["kernel"]
+
+# Нового ядра на диске нет и мета-пакета нет, а ребут просит посторонний пакет (dbus).
+[[servers]]
+name = "kernel-04"
+host = "kern-nometa-reboot"
+tags = ["kernel"]

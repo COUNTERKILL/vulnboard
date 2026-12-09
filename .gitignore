@@ -1,0 +1,8 @@
+# Local inventory and cached scan data
+servers.toml
+data/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/

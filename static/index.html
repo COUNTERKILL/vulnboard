@@ -1,0 +1,77 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Stepan Prikazchikov
+SPDX-License-Identifier: AGPL-3.0-only
+
+Copyright (C) 2026 Stepan Prikazchikov
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, version 3 of the License.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vulnboard — аудит CVE по SSH</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <h1 class="brand-name">vulnboard</h1>
+      <span id="scan-meta" class="brand-meta">Загрузка…</span>
+    </div>
+
+    <div id="fleet-ledger" class="ledger-strip" aria-label="Сводка по парку"></div>
+
+    <div class="topbar-actions">
+      <button id="btn-scan-all" class="btn btn-primary" type="button">
+        Просканировать все
+      </button>
+    </div>
+  </header>
+
+  <div id="progress-bar-wrap" class="progress-banner hidden" role="status" aria-live="polite">
+    <div class="progress-text">
+      <span id="progress-stage">Подготовка…</span>
+      <span id="progress-count" class="mono"></span>
+    </div>
+    <div class="progress-track">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+  </div>
+
+  <div id="warnings-bar" class="warnings-bar hidden" role="alert"></div>
+
+  <div class="workbench">
+    <aside class="fleet-rail" aria-label="Список серверов">
+      <div class="rail-controls">
+        <label class="sr-only" for="server-search">Поиск сервера</label>
+        <input
+          id="server-search"
+          class="input-search"
+          type="search"
+          placeholder="Фильтр по серверу или тегу…"
+          autocomplete="off"
+        >
+      </div>
+      <nav id="server-list" class="server-list"></nav>
+    </aside>
+
+    <main id="detail-pane" class="detail-pane" tabindex="-1">
+      <div class="empty-state">Загрузка отчёта…</div>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
